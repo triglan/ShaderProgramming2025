@@ -538,6 +538,8 @@ void Renderer::DrawTexture(float x, float y, float sx, float sy, GLuint TexID) {
 	glUniform2f(uSize, sx, sy);
 	int uTran = glGetUniformLocation(shader, "u_Tran");
 	glUniform2f(uTran, x, y);//Rectangle의 센터 좌표
+	int uTime = glGetUniformLocation(shader, "u_Time");
+	glUniform1f(uTime, m_time);
 
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_2D, TexID);
