@@ -527,6 +527,7 @@ void Renderer::DrawFS()
 
 void Renderer::DrawTexture(float x, float y, float sx, float sy, GLuint TexID) {
 	int shader = m_TexShader;
+	m_time += 0.006;
 
 	//Program select
 	glUseProgram(shader);
