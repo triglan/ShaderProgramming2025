@@ -472,6 +472,9 @@ void Renderer::DrawFS()
 	//Program select
 	glUseProgram(shader);
 
+	GLenum DrawBuffers[2] = { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1 };
+	glDrawBuffers(2, DrawBuffers);
+
 	int uTimeLoc = glGetUniformLocation(shader, "u_Time"); // lec3 Ω√∞£ ºŒ¿Ã¥ı
 	glUniform1f(uTimeLoc, m_time);
 
@@ -522,7 +525,6 @@ void Renderer::DrawFS()
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
-
 void Renderer::DrawTexture(float x, float y, float sx, float sy, GLuint TexID) {
 	int shader = m_TexShader;
 
@@ -553,27 +555,29 @@ void Renderer::DrawTexture(float x, float y, float sx, float sy, GLuint TexID) {
 
 void Renderer::DrawDebugTextures()
 {
-	DrawTexture(-0.8, -0.8, 0.2, 0.2, m_RGBTexture);
-	DrawTexture(-0.4, -0.8, 0.2, 0.2, m_RT1);
+	DrawTexture(-0.5, -0.5, 0.5, 0.5, m_RT0_0);
+	DrawTexture(+0.5, -0.5, 0.5, 0.5, m_RT0_1);
 }
 
 void Renderer::DrawFBOs()
 {
 	//set FBO
 	glBindFramebuffer(GL_FRAMEBUFFER, m_FB00);
+	glViewport(0, 0, 512, 512);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
 	//Draw
-	DrawParticle();
+	//DrawParticle();
+	DrawFS();
 
 	//Set FB1
 	glBindFramebuffer(GL_FRAMEBUFFER, m_FB01);
+	glViewport(0, 0, 512, 512);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	
 	//Draw
 	DrawGridMesh();
 
 	//Restore FBO
+	glViewport(0, 0, 512, 512);
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
 }
@@ -606,8 +610,17 @@ void Renderer::CreateFBOs()
 {
 	//Gen Color Buffer
 	GLuint textureId; 
-	glGenTextures(1, &m_RT0);
-	glBindTexture(GL_TEXTURE_2D, m_RT0);
+	glGenTextures(1, &m_RT0_0);
+	glBindTexture(GL_TEXTURE_2D, m_RT0_0);
+	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, GL_TRUE);
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 512, 512, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
+	
+	glGenTextures(1, &m_RT0_1);
+	glBindTexture(GL_TEXTURE_2D, m_RT0_1);
 	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -627,7 +640,8 @@ void Renderer::CreateFBOs()
 
 	//Attach to FBO
 	glBindFramebuffer(GL_FRAMEBUFFER, m_FB00);
-	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_RT0, 0);
+	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_RT0_0, 0);
+	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, m_RT0_1, 0);
 	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, depthBuffer);
 
 
@@ -639,8 +653,17 @@ void Renderer::CreateFBOs()
 
 
 	//Gen Color Buffer
-	glGenTextures(1, &m_RT1);
-	glBindTexture(GL_TEXTURE_2D, m_RT1);
+	glGenTextures(1, &m_RT1_0);
+	glBindTexture(GL_TEXTURE_2D, m_RT1_0);
+	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, GL_TRUE);
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 512, 512, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
+	
+	glGenTextures(1, &m_RT1_1);
+	glBindTexture(GL_TEXTURE_2D, m_RT1_1);
 	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -660,7 +683,8 @@ void Renderer::CreateFBOs()
 
 	//Attach to FBO
 	glBindFramebuffer(GL_FRAMEBUFFER, m_FB01);
-	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_RT1, 0);
+	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_RT1_0, 0);
+	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, m_RT1_1, 0);
 	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, depthBuffer);
 
 
@@ -673,7 +697,6 @@ void Renderer::CreateFBOs()
 
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
-
 
 void Renderer::CreateGridMesh(int x, int y)
 {

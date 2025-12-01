@@ -1,6 +1,7 @@
 #version 330
 
 layout(location=0) out vec4 FragColor;
+layout(location=1) out vec4 FragColor1;
 
 in vec2 v_UV;
 
@@ -232,4 +233,6 @@ void main()
     //Digit_Num();
     //Digit_Num_Professor();
     Digit_Num_AI();
+
+    FragColor1 = vec4(1,0,0,1);
 }
