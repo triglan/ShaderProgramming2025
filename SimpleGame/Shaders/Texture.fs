@@ -72,12 +72,34 @@ vec4 Lens()
     return texture(u_TexID, uv);
 }
 
+vec4 RetroFilter(vec2 uv)
+{
+    vec4 color = texture(u_TexID, uv);
+
+    // 1. 채도 낮추기 (그레이톤 느낌)
+    float gray = dot(color.rgb, vec3(0.3, 0.59, 0.11)); // luminance 계산
+    color.rgb = mix(color.rgb, vec3(gray), 0.5); // 0.5 비율로 섞기
+
+    // 2. 살짝 색조 조정 (레트로 느낌의 따뜻한 톤)
+    color.r *= 1.1; // 빨강 강조
+    color.g *= 1.05; // 초록 살짝 강조
+    color.b *= 0.9; // 파랑 감소
+
+    // 3. 대비 조정
+    color.rgb = (color.rgb - 0.5) * 1.2 + 0.5;
+
+    // 4. 톤 클램핑
+    color.rgb = clamp(color.rgb, 0.0, 1.0);
+
+    return color;
+}
 
 void main()
 {
 	//FragColor = texture(u_TexID, vec2(v_Tex.x, 1-v_Tex.y));
 	//FragColor = vec4(v_Tex, 0, 1);
 	//FragColor = Lens();
-    FragColor = DropWater();
+    //FragColor = DropWater();
+    FragColor = RetroFilter(v_Tex);
 
 }
