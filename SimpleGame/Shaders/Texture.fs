@@ -94,12 +94,19 @@ vec4 RetroFilter(vec2 uv)
     return color;
 }
 
+vec4 Pixelization(){
+    float tx = floor(v_Tex.x * 50) / 50; // v_Tex.x = 0~1 -> 0, 0.2, 0.4 ...
+    float ty = floor(v_Tex.y* 50) / 50; // 0~1 -> 0, 0.2, 0.4 ...
+    return texture(u_TexID, vec2(tx, ty));
+}
+
 void main()
 {
 	//FragColor = texture(u_TexID, vec2(v_Tex.x, 1-v_Tex.y));
 	//FragColor = vec4(v_Tex, 0, 1);
 	//FragColor = Lens();
     //FragColor = DropWater();
-    FragColor = RetroFilter(v_Tex);
+    //FragColor = RetroFilter(v_Tex);
+    FragColor = Pixelization();
 
 }
