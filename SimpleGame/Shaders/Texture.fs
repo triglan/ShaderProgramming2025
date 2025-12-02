@@ -103,11 +103,11 @@ vec4 Pixelization(){
 
 void main()
 {
-	//FragColor = texture(u_TexID, vec2(v_Tex.x, 1-v_Tex.y));
+	FragColor = texture(u_TexID, vec2(v_Tex.x, 1-v_Tex.y));
 	//FragColor = vec4(v_Tex, 0, 1);
 	//FragColor = Lens();
     //FragColor = DropWater();
     //FragColor = RetroFilter(v_Tex);
-    FragColor = Pixelization();
+    //FragColor = Pixelization();
 
 }

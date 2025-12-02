@@ -80,6 +80,7 @@ private:
 	//Textures
 	GLuint m_RGBTexture = 0;
 	GLuint m_TwiceTexture = 0;
+	GLuint m_ParticleTexture = 0;
 	GLuint m_0Texture = 0;
 	GLuint m_1Texture = 0;
 	GLuint m_2Texture = 0;
@@ -104,6 +105,8 @@ private:
 	GLuint m_RT2 = 0;
 	GLuint m_RT3 = 0;
 	GLuint m_RT4 = 0;
+	GLuint m_HDRRT0 = 0;	//float texture 16, 32∫Ò∆Æ
+	GLuint m_HDRRT1 = 0;	//
 
 	//FB0s
 	GLuint m_FB00 = 0;
@@ -111,5 +114,6 @@ private:
 	GLuint m_FB02 = 0;
 	GLuint m_FB03 = 0;
 	GLuint m_FB04 = 0;
+	GLuint m_HDRFBO0 = 0;
 };
 
