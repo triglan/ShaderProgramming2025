@@ -407,6 +407,9 @@ void Renderer::DrawParticle()
 
 	int uTexLoc = glGetUniformLocation(shader, "u_Texture");
 	glUniform1i(uTexLoc, 0);
+	glActiveTexture(GL_TEXTURE0);
+	glBindTexture(GL_TEXTURE_2D, m_ParticleTexture);
+
 
 	int aPosLoc = glGetAttribLocation(shader, "a_Position");
 	int aValueLoc = glGetAttribLocation(shader, "a_Value");
