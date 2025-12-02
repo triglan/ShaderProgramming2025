@@ -23,9 +23,10 @@ public:
 	void DrawGridMesh();
 	void DrawFullScreenColor(float r, float g, float b, float a);
 	void DrawFS();
-	void DrawTexture(float x, float y, float sx, float sy, GLuint TexID);
+	void DrawTexture(float x, float y, float sx, float sy, GLuint TexID, GLuint TexID1, GLuint method);
 	void DrawDebugTextures();
 	void DrawFBOs();
+	void DrawBloomParticle();
 
 private:
 	void Initialize(int windowSizeX, int windowSizeY);
@@ -115,5 +116,9 @@ private:
 	GLuint m_FB03 = 0;
 	GLuint m_FB04 = 0;
 	GLuint m_HDRFBO0 = 0;
+
+	//Blur
+	GLuint m_PingpongFBO[2];
+	GLuint m_PingpongTexture[2];
 };
 

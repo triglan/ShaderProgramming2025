@@ -3,7 +3,10 @@
 layout(location=0) out vec4 FragColor;
 
 uniform sampler2D u_TexID;
+uniform int u_Method;   //0:normal, 1:BlurH, 2:BlurV
 uniform float u_Time;        // 시간, 떨어지는 물방울 애니메이션용
+
+const float weight[5] = float[] (0.227027, 0.1945946, 0.1216216, 0.054054, 0.016216);
 
 in vec2 v_Tex;
 
@@ -101,13 +104,53 @@ vec4 Pixelization(){
     return texture(u_TexID, vec2(tx, ty));
 }
 
+vec4 BlurH()
+{             
+    vec2 tex_offset = 1.0 / textureSize(u_TexID, 0); // gets size of single texel
+    vec3 result = texture(u_TexID, v_Tex).rgb * weight[0]; // current fragment's contribution
+
+    for(int i = 1; i < 5; ++i)
+    {
+        result += texture(u_TexID, v_Tex + vec2(tex_offset.x * i, 0.0)).rgb * weight[i];
+        result += texture(u_TexID, v_Tex - vec2(tex_offset.x * i, 0.0)).rgb * weight[i];
+    }
+
+    return vec4(result, 1.0);
+}
+
+vec4 BlurV()
+{             
+    vec2 tex_offset = 1.0 / textureSize(u_TexID, 0); // gets size of single texel
+    vec3 result = texture(u_TexID, v_Tex).rgb * weight[0]; // current fragment's contribution
+
+    for(int i = 1; i < 5; ++i)
+    {
+        result += texture(u_TexID, v_Tex + vec2(0, tex_offset.y * i)).rgb * weight[i];
+        result += texture(u_TexID, v_Tex - vec2(0, tex_offset.y * i)).rgb * weight[i];
+    }
+
+    return vec4(result, 1.0);
+}
+
+
 void main()
 {
-	FragColor = texture(u_TexID, vec2(v_Tex.x, 1-v_Tex.y));
+    FragColor = vec4(0);
+    if(u_Method == 0)
+        FragColor = texture(u_TexID, vec2(v_Tex.x, 1-v_Tex.y));
+    else if(u_Method == 1)
+        FragColor = BlurH();
+    else if(u_Method == 2)
+        FragColor = BlurV();
+    else
+        FragColor = texture(u_TexID, vec2(v_Tex.x, 1-v_Tex.y));
+        
+	//FragColor = texture(u_TexID, vec2(v_Tex.x, 1-v_Tex.y));
 	//FragColor = vec4(v_Tex, 0, 1);
 	//FragColor = Lens();
     //FragColor = DropWater();
     //FragColor = RetroFilter(v_Tex);
     //FragColor = Pixelization();
+
 
 }

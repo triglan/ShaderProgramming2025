@@ -8,6 +8,8 @@ uniform sampler2D u_Texture;
 in vec4 v_Color;
 in vec2 v_UV;
 
+
+
 /*void Textured()
 {
 	vec4 result = texture(u_Texture, v_UV)*v_Color;
@@ -20,6 +22,8 @@ in vec2 v_UV;
 }*/
 
 
+
+
 void main()
 {
 	vec4 result = texture(u_Texture, v_UV)*v_Color * 2;
@@ -30,5 +34,5 @@ void main()
 	if(brightness > 1.0)
 		FragColor1 = result;
 	else
-		FragColor1 = vec4(1);
+		FragColor1 = vec4(0);
 }

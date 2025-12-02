@@ -408,7 +408,7 @@ void Renderer::DrawParticle()
 	int uTexLoc = glGetUniformLocation(shader, "u_Texture");
 	glUniform1i(uTexLoc, 0);
 	glActiveTexture(GL_TEXTURE0);
-	glBindTexture(GL_TEXTURE_2D, m_ParticleTexture);
+	glBindTexture(GL_TEXTURE_2D, m_ParticleTexture);//여기 추가함
 
 
 	int aPosLoc = glGetAttribLocation(shader, "a_Position");
@@ -542,7 +542,7 @@ void Renderer::DrawFS()
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
-void Renderer::DrawTexture(float x, float y, float sx, float sy, GLuint TexID) {
+void Renderer::DrawTexture(float x, float y, float sx, float sy, GLuint TexID, GLuint TexID1, GLuint method) {
 	int shader = m_TexShader;
 	m_time += 0.006;
 
@@ -557,6 +557,8 @@ void Renderer::DrawTexture(float x, float y, float sx, float sy, GLuint TexID) {
 	glUniform2f(uTran, x, y);//Rectangle의 센터 좌표
 	int uTime = glGetUniformLocation(shader, "u_Time");
 	glUniform1f(uTime, m_time);
+	int uMethod = glGetUniformLocation(shader, "u_Method");
+	glUniform1i(uMethod, method);
 
 	int uTexLoc = glGetUniformLocation(shader, "u_Time");
 	glUniform1i(uTexLoc, 0);
@@ -581,8 +583,8 @@ void Renderer::DrawTexture(float x, float y, float sx, float sy, GLuint TexID) {
 
 void Renderer::DrawDebugTextures()
 {
-	DrawTexture(-0.5, -0.5, 0.5, 0.5, m_HDRRT0);
-	DrawTexture(+0.5, -0.5, 0.5, 0.5, m_HDRRT1);
+	DrawTexture(-0.5, -0.5, 0.5, 0.5, m_PingpongTexture[0], 0, 0);
+	DrawTexture(+0.5, -0.5, 0.5, 0.5, m_PingpongTexture[1], 0, 0);
 }
 
 void Renderer::DrawFBOs()
@@ -613,6 +615,33 @@ void Renderer::DrawFBOs()
 	glViewport(0, 0, 512, 512);
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
+}
+
+void Renderer::DrawBloomParticle()
+{
+	//1. Render particle effect(HDR Texture)
+	glBindFramebuffer(GL_FRAMEBUFFER, m_HDRFBO0);
+	glViewport(0, 0, 512, 512);
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	//Draw
+	DrawParticle();
+
+	//2. Blur
+	glBindFramebuffer(GL_FRAMEBUFFER, m_PingpongFBO[0]);
+	DrawTexture(0, 0, 1, 1, m_HDRRT1, 0, 1);
+	for (int i = 0; i < 20; i++)
+	{
+		glBindFramebuffer(GL_FRAMEBUFFER, m_PingpongFBO[1]);
+		DrawTexture(0, 0, 1, 1, m_PingpongTexture[0], 0, 2);
+		glBindFramebuffer(GL_FRAMEBUFFER, m_PingpongFBO[0]);
+		DrawTexture(0, 0, 1, 1, m_PingpongTexture[1], 0, 1);
+	}
+
+	//3. Normal Texture + Blurred Texture 
+
+	glViewport(0, 0, 512, 512);
+	//glViewport(0, 0, 1024, 1024);
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
 GLuint Renderer::CreatePngTexture(char* filePath, GLuint samplingMethod)
@@ -771,6 +800,28 @@ void Renderer::CreateFBOs()
 	if (status != GL_FRAMEBUFFER_COMPLETE) {
 		assert(0);
 	}
+
+	glGenFramebuffers(2, m_PingpongFBO);
+	glGenTextures(2, m_PingpongTexture);
+	for (int i = 0; i < 2; i++)
+	{
+		glBindFramebuffer(GL_FRAMEBUFFER, m_PingpongFBO[i]);
+		glBindTexture(GL_TEXTURE_2D, m_PingpongTexture[i]);
+		glTexImage2D(
+			GL_TEXTURE_2D, 0, GL_RGBA16F, 512, 512, 0, GL_RGBA, GL_FLOAT, NULL
+		);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, m_PingpongTexture[i], 0);
+		status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
+		if (status != GL_FRAMEBUFFER_COMPLETE)
+		{
+			std::cout << "fbo creation failed" << std::endl;
+		}
+	}
+
 
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 

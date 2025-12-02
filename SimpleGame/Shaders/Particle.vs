@@ -87,7 +87,7 @@ void sinParticle(){
 void circleParticle(){
 	float lifeTime = a_LifeTime;
 	float newTime = u_Time - a_STime;
-	vec4 newPosition = vec4(a_Position.xy * 10, a_Position.z, 1);
+	vec4 newPosition = vec4(a_Position.xy * 20, a_Position.z, 1);
 	float newAlpha = 1.0;
 
 	if(newTime > 0){
