@@ -390,7 +390,7 @@ void Renderer::DrawParticle()
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-	m_time += 0.00012;
+	m_time += 0.00006;
 
 	//Program select
 	GLuint shader = m_ParticleShader;
@@ -551,6 +551,8 @@ void Renderer::DrawTexture(float x, float y, float sx, float sy, GLuint TexID, G
 
 	int uTex = glGetUniformLocation(shader, "u_TexID"); 
 	glUniform1i(uTex, 0);
+	int uTex1 = glGetUniformLocation(shader, "u_TexID1"); 
+	glUniform1i(uTex1, 1);
 	int uSize = glGetUniformLocation(shader, "u_Size");
 	glUniform2f(uSize, sx, sy);
 	int uTran = glGetUniformLocation(shader, "u_Tran");
@@ -569,6 +571,9 @@ void Renderer::DrawTexture(float x, float y, float sx, float sy, GLuint TexID, G
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_2D, TexID);
 
+	glActiveTexture(GL_TEXTURE1);
+	glBindTexture(GL_TEXTURE_2D, TexID1);
+
 	int aPos = glGetAttribLocation(shader, "a_Pos");
 	int aTex = glGetAttribLocation(shader, "a_Tex");
 	glEnableVertexAttribArray(aPos);
@@ -583,7 +588,7 @@ void Renderer::DrawTexture(float x, float y, float sx, float sy, GLuint TexID, G
 
 void Renderer::DrawDebugTextures()
 {
-	DrawTexture(-0.5, -0.5, 0.5, 0.5, m_PingpongTexture[0], 0, 0);
+	DrawTexture(-0.5, -0.5, 0.5, 0.5, m_HDRRT0, 0, 0);
 	DrawTexture(+0.5, -0.5, 0.5, 0.5, m_PingpongTexture[1], 0, 0);
 }
 
@@ -638,10 +643,9 @@ void Renderer::DrawBloomParticle()
 	}
 
 	//3. Normal Texture + Blurred Texture 
-
 	glViewport(0, 0, 512, 512);
-	//glViewport(0, 0, 1024, 1024);
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	DrawTexture(0, 0, 1, 1, m_HDRRT0, m_PingpongTexture[0], 3);
 }
 
 GLuint Renderer::CreatePngTexture(char* filePath, GLuint samplingMethod)

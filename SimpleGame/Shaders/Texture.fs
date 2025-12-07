@@ -3,10 +3,12 @@
 layout(location=0) out vec4 FragColor;
 
 uniform sampler2D u_TexID;
-uniform int u_Method;   //0:normal, 1:BlurH, 2:BlurV
+uniform sampler2D u_TexID1;
+uniform int u_Method;   //0:normal, 1:BlurH, 2:BlurV, 3:Merge
 uniform float u_Time;        // 시간, 떨어지는 물방울 애니메이션용
 
 const float weight[5] = float[] (0.227027, 0.1945946, 0.1216216, 0.054054, 0.016216);
+uniform float u_Exposure;
 
 in vec2 v_Tex;
 
@@ -132,6 +134,21 @@ vec4 BlurV()
     return vec4(result, 1.0);
 }
 
+vec4 Merge()
+{    
+    const float gamma = 2.2;
+    vec3 hdrColor = texture(u_TexID, vec2(v_Tex.x, 1-v_Tex.y)).rgb;      
+    vec3 bloomColor = texture(u_TexID1, v_Tex).rgb;
+    hdrColor += bloomColor; 
+
+    // tone mapping
+    vec3 result = vec3(1.0) - exp(-hdrColor * 2);
+
+    // also gamma correct while we're at it       
+    result = pow(result, vec3(1.0 / gamma));
+    return vec4(result, 1.0);
+} 
+
 
 void main()
 {
@@ -142,6 +159,8 @@ void main()
         FragColor = BlurH();
     else if(u_Method == 2)
         FragColor = BlurV();
+    else if(u_Method == 3)
+        FragColor = Merge();
     else
         FragColor = texture(u_TexID, vec2(v_Tex.x, 1-v_Tex.y));
         
