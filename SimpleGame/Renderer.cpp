@@ -138,7 +138,7 @@ void Renderer::CreateVertexBufferObjects()
 
 	glGenBuffers(1, &m_VBOTestPos);	//버퍼의 크기를 얼마나 할당해야 하는 지 전달	 받지 못했다.
 	glBindBuffer(GL_ARRAY_BUFFER, m_VBOTestPos);	// 4:40까지, 이해 못하겠음. bind는 과할 정도로 필요할 때 마다 불러주는 게 좋다. 안쓰면 쓸모 없어짐.
-	// gpt : 현재 선택된 버퍼, 방금 받은 택배 -> 현재 자업 중인 상자
+	// 현재 선택된 버퍼, 방금 받은 택배 -> 현재 자업 중인 상자
 	//GL ARRAY BUFFER의 방에서 testID 상자로 일하는 걸로 말씀하시는 거 같다.
 	glBufferData(GL_ARRAY_BUFFER, sizeof(testPos), testPos, GL_STATIC_DRAW);	//test 데이터로 그리는 것 
 	
@@ -162,7 +162,7 @@ void Renderer::CreateVertexBufferObjects()
 
 	glGenBuffers(1, &m_VBOTestColor);	//버퍼의 크기를 얼마나 할당해야 하는 지 전달	 받지 못했다.
 	glBindBuffer(GL_ARRAY_BUFFER, m_VBOTestColor);	// 4:40까지, 이해 못하겠음. bind는 과할 정도로 필요할 때 마다 불러주는 게 좋다. 안쓰면 쓸모 없어짐.
-	// gpt : 현재 선택된 버퍼, 방금 받은 택배 -> 현재 자업 중인 상자
+	// 현재 선택된 버퍼, 방금 받은 택배 -> 현재 자업 중인 상자
 	//GL ARRAY BUFFER의 방에서 testID 상자로 일하는 걸로 말씀하시는 거 같다.
 	glBufferData(GL_ARRAY_BUFFER, sizeof(testColor), testColor, GL_STATIC_DRAW);	//test 데이터로 그리는 것 
 
